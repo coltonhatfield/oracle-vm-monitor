@@ -4,6 +4,34 @@ A private Automation Hub dashboard for monitoring the Oracle VM, reviewing incid
 
 Open **Study planner** in the same dashboard to sync Purdue Brightspace deadlines, publish Google Calendar study blocks, and log actual work time. The planner runs in its own container. [Study planner setup](docs/study-planner.md)
 
+## Quick demo tests
+
+Run these on a demo VM you control, with the monitor online. Start with **Run check** and confirm the target check is healthy.
+
+### Stop FreshRSS and verify recovery
+
+```bash
+sudo docker stop --timeout 20 freshrss
+```
+
+Click **Run check**, open the FreshRSS incident, and select **Approve start**. The incident should reach **Verified** after two healthy follow-up checks. If you end the demo before approving the repair, run `sudo docker start freshrss` to restore the service. Use `audiobookshelf` in both commands for the Audiobookshelf demo.
+
+### Flag a synthetic security warning
+
+Start with the **Kernel log** check clear. Write a labeled warning and confirm it reached the journal.
+
+```bash
+printf '%s\n' '<4>Oracle VM Monitor TEST: security alert for demo' \
+  | sudo tee /dev/kmsg >/dev/null
+
+sudo journalctl -k -p warning --since '2 minutes ago' --no-pager \
+  | grep -F 'Oracle VM Monitor TEST'
+```
+
+Click **Run check**. Expect a **Kernel log** incident for manual review and a phone notification if ntfy is configured. The warning ages out of the monitor's 12-minute window.
+
+See the [demo runbook](docs/demo.md) for full steps and expected results.
+
 ## Activate the monitor on the existing VM
 
 After the PR is merged, run these commands on the Oracle VM. The update service deploys the dashboard and worker. The second command installs the VM host agent from that deployed revision.
@@ -23,7 +51,7 @@ curl -fsS http://127.0.0.1:18740/healthz
 
 The configured `ANTHROPIC_API_KEY` is reused. Rerun the host agent installer after a release changes its Python file or systemd unit.
 
-See the [demo runbook](docs/demo.md) for a stopped service, a labeled test warning, and an interview walkthrough. Follow the [publication guide](docs/publication.md) to export the source with fresh Git history.
+Follow the [publication guide](docs/publication.md) to export the source with fresh Git history.
 
 ## What it checks
 

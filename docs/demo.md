@@ -4,16 +4,16 @@ Use a VM or service instance you control and can briefly take offline. Start wit
 
 ## Stop a service and approve a verified repair
 
-Run one example at a time. Both use the container names in the observer's inventory.
+Run one example at a time. Both use the container names in the observer's inventory. Docker gives the service up to 20 seconds to shut down cleanly.
 
 ```bash
-sudo docker stop --time 20 freshrss
+sudo docker stop --timeout 20 freshrss
 ```
 
 Or use Audiobookshelf.
 
 ```bash
-sudo docker stop --time 20 audiobookshelf
+sudo docker stop --timeout 20 audiobookshelf
 ```
 
 1. Click **Run check** and open the incident for the stopped container. The incident offers **Approve start**. If ntfy is configured, a phone notification also links to the incident.
