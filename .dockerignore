@@ -1,0 +1,13 @@
+.git
+.env*
+__pycache__
+**/__pycache__
+data
+deploy
+README.md
+AGENTS.md
+*.sqlite3*
+runtime.env
+study-runtime.json
+study-google-client.json
+study-google-connection.json

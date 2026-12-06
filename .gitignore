@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+data/
+*.sqlite3*
+runtime.env
+study-runtime.json
+study-google-client.json
+study-google-connection.json

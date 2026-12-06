@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oracle VM Monitor</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="frame header">
+      <a class="brand" href="/">Oracle VM Monitor</a>
+      <nav class="header-actions" aria-label="Automation Hub">
+        <a class="header-link" href="/study">Study planner</a>
+        <a id="notification-link" class="header-link" href="#notifications">Notifications</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="overview" aria-labelledby="heading">
+      <div>
+        <h1 id="heading">Service monitor</h1>
+        <p id="last-scan">Waiting for the monitor</p>
+      </div>
+      <button id="run-check" type="button" class="button secondary" disabled>Run check</button>
+    </section>
+    <p id="notice" role="status" hidden></p>
+    <div class="metrics" aria-label="Monitor summary">
+      <div><span>Healthy checks</span><strong id="healthy-count">–</strong></div>
+      <div><span>Awaiting approval</span><strong id="approval-count">–</strong></div>
+      <div><span>Needs review</span><strong id="review-count">–</strong></div>
+    </div>
+    <section class="panel" aria-labelledby="incidents-heading">
+      <div class="panel-title">
+        <h2 id="incidents-heading">Incidents</h2>
+        <label class="filter" for="incident-filter">Show
+          <select id="incident-filter">
+            <option value="active">Open incidents</option>
+            <option value="all">All incidents</option>
+          </select>
+        </label>
+      </div>
+      <ul class="records" id="incident-list"><li class="empty">Loading incidents…</li></ul>
+    </section>
+    <section class="panel" aria-labelledby="checks-heading">
+      <div class="panel-title">
+        <h2 id="checks-heading">Service checks</h2>
+        <span id="monitor-status" class="pill checking">Connecting</span>
+      </div>
+      <ul class="check-grid" id="check-list"><li class="empty">Loading checks…</li></ul>
+    </section>
+    <section class="panel" id="notifications" aria-labelledby="notifications-heading">
+      <div class="panel-title">
+        <div>
+          <h2 id="notifications-heading">Notifications</h2>
+          <p class="meta" id="delivery-state"></p>
+        </div>
+        <div class="controls">
+          <button id="enable-alerts" class="button secondary" type="button" hidden>Enable browser alerts</button>
+          <button id="mark-read" class="button secondary" type="button" disabled>Mark all read</button>
+        </div>
+      </div>
+      <ul class="records" id="event-list"><li class="empty">Loading notifications…</li></ul>
+    </section>
+    <footer id="revision" class="meta"></footer>
+  </main>
+  <dialog id="incident-dialog" aria-labelledby="incident-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="incident-title">Incident</h2>
+        <p id="incident-meta"></p>
+      </div>
+      <button id="close-incident" class="button secondary" type="button">Close</button>
+    </div>
+    <div class="details">
+      <p id="decision-error" class="notice error" role="status" hidden></p>
+      <h3>Observed</h3>
+      <p id="evidence"></p>
+      <ul id="signal-list" class="signal-list"></ul>
+      <h3>Analysis</h3>
+      <p id="diagnosis"></p>
+      <h3>Next step</h3>
+      <p id="guidance"></p>
+      <section id="repair-proposal" class="proposal" hidden>
+        <h3 id="proposal-title">Proposed action</h3>
+        <p id="proposal-impact"></p>
+        <p id="approval-expiry" class="meta"></p>
+        <div class="controls">
+          <button id="approve" class="button primary" type="button">Approve</button>
+          <button id="decline" class="button secondary" type="button">Decline</button>
+        </div>
+      </section>
+      <button id="acknowledge" type="button" class="button secondary" hidden>Acknowledge</button>
+      <p id="repair-result" class="proposal" hidden></p>
+      <section id="incident-history" hidden>
+        <h3>Activity</h3>
+        <ol id="history-list" class="history"></ol>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>

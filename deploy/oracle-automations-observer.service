@@ -1,0 +1,20 @@
+[Unit]
+Description=Oracle Automation Hub host observer
+After=docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/oracle-automations/observer_agent.py
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/oracle-automations/observer
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LimitFSIZE=8388608
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,73 @@
+x-service: &service
+  image: oracle-automations:${HUB_REVISION:?set HUB_REVISION}
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,size=32m,mode=1777
+  volumes:
+    - state:/data
+  logging:
+    driver: json-file
+    options:
+      max-size: "5m"
+      max-file: "2"
+
+services:
+  web:
+    <<: *service
+    command: [web]
+    environment:
+      HUB_BIND: 0.0.0.0
+      HUB_REVISION: ${HUB_REVISION}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:?set DASHBOARD_PASSWORD}
+      STUDY_BRIGHTSPACE_ICS: ${STUDY_BRIGHTSPACE_ICS:-}
+    ports:
+      - "127.0.0.1:18740:8740"
+    healthcheck:
+      test: [CMD, python, app.py, web-health]
+      interval: 5s
+      timeout: 3s
+      retries: 8
+
+  worker:
+    <<: *service
+    command: [worker]
+    environment:
+      HUB_REVISION: ${HUB_REVISION}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPS_NTFY_URL: ${OPS_NTFY_URL:-}
+      OPS_NTFY_TOKEN: ${OPS_NTFY_TOKEN:-}
+      OPS_DASHBOARD_URL: ${OPS_DASHBOARD_URL:-}
+      OPS_HEARTBEAT_URL: ${OPS_HEARTBEAT_URL:-}
+    volumes:
+      - state:/data
+      - type: bind
+        source: /opt/oracle-automations/observer
+        target: /run/oracle-observer
+        read_only: true
+    stop_grace_period: 105s
+    healthcheck:
+      test: [CMD, python, app.py, worker-health]
+      interval: 5s
+      timeout: 3s
+      retries: 8
+
+  study:
+    <<: *service
+    command: [study-worker]
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      STUDY_BRIGHTSPACE_ICS: ${STUDY_BRIGHTSPACE_ICS:-}
+    healthcheck:
+      test: [CMD, python, app.py, study-health]
+      interval: 5s
+      timeout: 3s
+      retries: 8
+
+volumes:
+  state:
